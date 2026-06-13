@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYNIC | Admin Panel</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background: linear-gradient(135deg, #0f1923 0%, #1a2a3a 100%); color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+    .admin-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+    
+    /* Login Glass */
+    .login-box {
+      width: 100%; max-width: 400px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-lg);
+      padding: 48px 40px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    .login-box h2 { font-family: 'Outfit'; font-size: 1.8rem; margin-bottom: 32px; color: #fff; }
+    .login-box input {
+      width: 100%; padding: 14px; margin-bottom: 20px;
+      background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: var(--radius-sm); color: #fff; font-size: 1rem;
+      outline: none; transition: border-color var(--dur);
+    }
+    .login-box input:focus { border-color: var(--brand); }
+    .login-box button { width: 100%; padding: 14px; font-size: 1rem; }
+    
+    /* Dashboard Glass */
+    .dashboard { display: none; width: 100%; max-width: 1000px; margin: 0 auto; }
+    .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+    .dash-header h1 { font-family: 'Outfit'; font-size: 2rem; }
+    
+    .panel {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      padding: 32px; margin-bottom: 32px;
+    }
+    .panel h3 { font-family: 'Outfit'; font-size: 1.3rem; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; }
+    
+    /* Table */
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    th, td { padding: 16px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    th { font-size: 0.8rem; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+    .action-btn { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 6px 12px; border-radius: var(--radius-sm); cursor: pointer; }
+    .action-btn:hover { background: var(--brand); }
+    .action-del { background: rgba(229, 62, 62, 0.2); color: #fc8181; }
+    .action-del:hover { background: #e53e3e; color: #fff; }
+    
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-bottom: 8px; }
+    .form-group input { width: 100%; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.2); border-radius: var(--radius-sm); color: #fff; outline:none; }
+    
+  </style>
+</head>
+<body>
+
+  <!-- VOLVER -->
+  <a href="index.html" style="position:fixed; top:20px; left:20px; color:rgba(255,255,255,0.6); font-weight:600; font-size:0.9rem; z-index:1000;">← Volver a la tienda</a>
+
+  <div class="admin-container">
+    
+    <!-- LOGIN -->
+    <div class="login-box" id="loginBox">
+      <h2>CYNIC Admin</h2>
+      <input type="password" id="passInput" placeholder="Contraseña de acceso (20 carácteres)">
+      <button class="btn-primary" onclick="login()">Ingresar al Panel</button>
+      <p id="loginErr" style="color:#fc8181; font-size:0.85rem; margin-top:16px; display:none;">Contraseña incorrecta.</p>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="dashboard" id="dashboard">
+      <div class="dash-header">
+        <h1>Panel de Administración</h1>
+        <button class="btn-ghost" style="color:rgba(255,255,255,0.6)" onclick="logout()">Cerrar Sesión</button>
+      </div>
+
+      <!-- PRODUCTOS -->
+      <div class="panel">
+        <h3>Gestión de Productos</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th>Precio (MXN)</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="adminProductList"></tbody>
+        </table>
+        
+        <div style="background:rgba(0,0,0,0.2); padding:20px; border-radius:var(--radius-sm); border:1px solid rgba(255,255,255,0.1);">
+          <h4 style="margin-bottom:16px; font-family:'Outfit'">Añadir Nuevo Producto</h4>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group"><label>Nombre del Producto</label><input type="text" id="pTitle"></div>
+            <div class="form-group"><label>Subtítulo (ej. 3 kg — Adulto)</label><input type="text" id="pSub"></div>
+            <div class="form-group"><label>Categoría</label><input type="text" id="pCat"></div>
+            <div class="form-group"><label>Precio</label><input type="number" id="pPrice"></div>
+            <div class="form-group" style="grid-column: span 2;">
+              <label>URL de la Imagen (Link externo o ruta local ej. assets/foto.png)</label>
+              <input type="text" id="pImage" placeholder="Ej: https://misitio.com/foto.jpg">
+            </div>
+          </div>
+          <button class="btn-primary" onclick="addProduct()">Guardar Producto</button>
+        </div>
+      </div>
+
+      <!-- CONFIGURACIÓN & OFERTAS -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px;">
+        <div class="panel">
+          <h3>Configuración de Contacto</h3>
+          <div class="form-group"><label>Número WhatsApp</label><input type="text" id="sWa"></div>
+          <div class="form-group"><label>Teléfono Llamadas</label><input type="text" id="sPhone"></div>
+          <div class="form-group"><label>Correo Electrónico</label><input type="email" id="sEmail"></div>
+          <button class="btn-primary" onclick="saveSettings()">Actualizar Contactos</button>
+        </div>
+
+        <div class="panel">
+          <h3>Ofertas y Temporizador</h3>
+          <p style="font-size:0.85rem; color:rgba(255,255,255,0.6); margin-bottom:16px;">El temporizador en la página principal cuenta hacia atrás hasta esta fecha.</p>
+          <div class="form-group">
+            <label>Fecha de expiración de la oferta</label>
+            <input type="datetime-local" id="sOfferDate" style="color-scheme: dark;">
+          </div>
+          <button class="btn-primary" onclick="saveOfferDate()">Actualizar Temporizador</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
