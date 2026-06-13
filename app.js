@@ -31,14 +31,16 @@ function applySettings() {
   if(wsBtn) wsBtn.href = `https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}?text=Hola%2C%20me%20gustar%C3%ADa%20informaci%C3%B3n%20sobre%20los%20productos%20CYNIC`;
   
   // Rellenar contactos en nav
-  document.querySelector('a[title="Teléfono"]').href = `tel:${settings.phone}`;
-  document.querySelector('a[title="Correo"]').href = `mailto:${settings.email}`;
+  const phoneNav = document.querySelector('a[title="Teléfono"]');
+  if (phoneNav) phoneNav.href = `tel:${settings.phone}`;
+  const mailNav = document.querySelector('a[title="Correo"]');
+  if (mailNav) mailNav.href = `mailto:${settings.email}`;
   
-  // Rellenar contactos en footer/contacto
-  const contactLinks = document.querySelectorAll('.contact-detail-text a');
+  // Rellenar contactos en footer/contacto/drawer móvil
+  const contactLinks = document.querySelectorAll('.contact-detail-text a, .mobile-actions-grid a');
   contactLinks.forEach(link => {
-    if(link.href.includes('tel:')) { link.href = `tel:${settings.phone}`; link.textContent = settings.phone; }
-    if(link.href.includes('mailto:')) { link.href = `mailto:${settings.email}`; link.textContent = settings.email; }
+    if(link.href.includes('tel:')) { link.href = `tel:${settings.phone}`; if (link.classList.contains('contact-detail-text')) link.textContent = settings.phone; }
+    if(link.href.includes('mailto:')) { link.href = `mailto:${settings.email}`; if (link.classList.contains('contact-detail-text')) link.textContent = settings.email; }
   });
 }
 
@@ -156,8 +158,39 @@ function renderCart() {
 }
 
 // ── DRAWER TOGGLE ────────────────────────────────────
-function openCart()  { cartOverlay.classList.add('active'); cartDrawer.classList.add('active'); document.body.style.overflow = 'hidden'; }
+function openCart()  { closeMobileMenu(); cartOverlay.classList.add('active'); cartDrawer.classList.add('active'); document.body.style.overflow = 'hidden'; }
 function closeCart() { cartOverlay.classList.remove('active'); cartDrawer.classList.remove('active'); document.body.style.overflow = ''; }
+
+// ── MOBILE MENU TOGGLES ──────────────────────────────
+const mobileDrawer  = document.getElementById('mobileDrawer');
+const menuToggleBtn = document.getElementById('menuToggleBtn');
+const closeMobileBtn= document.getElementById('closeMobileBtn');
+
+function openMobileMenu() {
+  closeCart();
+  cartOverlay.classList.add('active');
+  mobileDrawer.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeMobileMenu() {
+  cartOverlay.classList.remove('active');
+  mobileDrawer.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+window.closeMobileMenu = closeMobileMenu;
+window.sharePage = function() {
+  if (navigator.share) {
+    navigator.share({
+      title: 'CYNIC — Alimento para gatos con carácter',
+      text: 'Mira los alimentos premium y económicos para gatos en Tulum.',
+      url: window.location.href
+    }).catch(console.error);
+  } else {
+    navigator.clipboard.writeText(window.location.href);
+    alert('¡Enlace de CYNIC copiado al portapapeles!');
+  }
+};
 
 // ── STORAGE ──────────────────────────────────────────
 function saveCart() { localStorage.setItem('cynic_cart', JSON.stringify(cart)); }
@@ -170,7 +203,12 @@ function loadCart() {
 function setupEvents() {
   cartBtn.addEventListener('click', openCart);
   closeCartBtn.addEventListener('click', closeCart);
-  cartOverlay.addEventListener('click', closeCart);
+  if (menuToggleBtn) menuToggleBtn.addEventListener('click', openMobileMenu);
+  if (closeMobileBtn) closeMobileBtn.addEventListener('click', closeMobileMenu);
+  cartOverlay.addEventListener('click', () => {
+    closeCart();
+    closeMobileMenu();
+  });
 }
 
 // ── CHECKOUT (placeholder) ───────────────────────────
